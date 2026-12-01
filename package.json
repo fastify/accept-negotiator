@@ -1,6 +1,6 @@
 {
   "name": "@fastify/accept-negotiator",
-  "version": "2.1.2",
+  "version": "2.1.3",
   "description": "a negotiator for the accept-headers",
   "type": "commonjs",
   "main": "index.js",
