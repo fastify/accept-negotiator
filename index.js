@@ -49,34 +49,37 @@ function negotiate (header, supportedValues) {
   // 12.5.3), so it is resolved once the whole header has been read
   let wildcardQuality = 0
   const listedValues = header.indexOf('*') === -1 ? null : []
+  const normalizedSupportedValues = supportedValues.map(value => value.toLowerCase())
 
   function processMatch (enc, quality, isWildcardMatch) {
     if (enc === '*') {
       wildcardQuality = quality
       return false
     }
+    const normalizedEnc = enc.toLowerCase()
     if (listedValues !== null && !isWildcardMatch) {
-      listedValues.push(enc)
+      listedValues.push(normalizedEnc)
     }
 
     if (quality === 0 || preferredEncodingQuality > quality) {
       return false
     }
 
-    const priority = supportedValues.indexOf(enc)
+    const priority = normalizedSupportedValues.indexOf(normalizedEnc)
     if (priority === -1) {
       return false
     }
+    const supportedEncoding = supportedValues[priority]
 
     if (priority === 0 && quality === 1) {
-      preferredEncoding = enc
+      preferredEncoding = supportedEncoding
       return true
     } else if (preferredEncodingQuality < quality) {
-      preferredEncoding = enc
+      preferredEncoding = supportedEncoding
       preferredEncodingPriority = priority
       preferredEncodingQuality = quality
     } else if (preferredEncodingPriority > priority) {
-      preferredEncoding = enc
+      preferredEncoding = supportedEncoding
       preferredEncodingPriority = priority
       preferredEncodingQuality = quality
     }
@@ -88,7 +91,7 @@ function negotiate (header, supportedValues) {
   }
 
   for (let i = 0; i < supportedValues.length; ++i) {
-    if (listedValues.indexOf(supportedValues[i]) === -1) {
+    if (listedValues.indexOf(normalizedSupportedValues[i]) === -1) {
       processMatch(supportedValues[i], wildcardQuality, true)
       break
     }
@@ -138,7 +141,7 @@ function parse (header, processMatch) {
     } else if (
       state === QUALITY
     ) {
-      if (char === 'q' || char === '=') {
+      if (char === 'q' || char === 'Q' || char === '=') {
         continue
       } else if (
         char === '.' ||
