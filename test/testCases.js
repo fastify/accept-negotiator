@@ -46,6 +46,12 @@ module.exports = [
   ['*;q=0.5, gzip;q=0', ['gzip', 'br'], 'br'],
   ['*, gzip;q=0', ['gzip'], null],
   ['br;q=0.5, *', ['br', 'gzip'], 'gzip'],
+  ['GZIP;q=0, *', ['gzip', 'br'], 'br'],
+  ['GZIP;q=0.5, *', ['gzip', 'br'], 'br'],
+  ['GZIP', ['gzip'], 'gzip'],
+  ['br', ['BR', 'gzip'], 'BR'],
+  ['GZIP;Q=0, *', ['gzip', 'br'], 'br'],
+  ['GZIP;Q=1', ['gzip'], 'gzip'],
   [';qzip;q=1gzip', ['qzip'], 'qzip'],
   // non-standard
   [';gzip;q=abc', ['gzip', 'abc'], 'abc'],
